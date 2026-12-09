@@ -8,7 +8,7 @@ cask "yanagi" do
   homepage "https://github.com/topazape/yanagi"
 
   depends_on arch: :arm64
-  depends_on macos: ">= :ventura"
+  depends_on macos: :ventura
 
   input_method "Yanagi.app"
 
@@ -21,9 +21,10 @@ cask "yanagi" do
   caveats <<~EOS
     Set up Mozc Server separately: https://github.com/topazape/mozc-server-macos#readme
     After installing or upgrading, open the installed Yanagi.app to register the input source:
-      open "#{cask.config.input_methoddir}/Yanagi.app"
+      open "$HOME/Library/Input Methods/Yanagi.app"
     If quarantine prevents launch, verify the release checksum, then run:
-      xattr -dr com.apple.quarantine "#{cask.config.input_methoddir}/Yanagi.app"
+      xattr -dr com.apple.quarantine "$HOME/Library/Input Methods/Yanagi.app"
+    Substitute your configured input method directory if it differs from the default.
     Open Yanagi again, log out and back in, and select Hiragana (Yanagi).
     Switch to another input source before uninstalling.
   EOS
