@@ -11,13 +11,12 @@ cask "mozc-server-macos" do
 
   app "mozc-server-macos-arm64/MozcConverter.app"
 
-  postflight_steps do
-    run "/usr/bin/xattr", args: ["-dr", "com.apple.quarantine", "{{appdir}}/MozcConverter.app"]
-  end
-
   caveats <<~EOS
     MozcConverter.app is ad-hoc signed and has no Apple notarization.
-    During installation, this cask removes the macOS quarantine attribute
-    from MozcConverter.app and its contents.
+    Before starting Mozc Server, run:
+
+      xattr -dr com.apple.quarantine "/Applications/MozcConverter.app"
+
+    If you changed the app installation directory, use the actual path.
   EOS
 end
