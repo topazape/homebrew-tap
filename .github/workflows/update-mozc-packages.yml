@@ -1,4 +1,4 @@
-name: Update Mozc Server packages
+name: Update Mozc Server Formula
 
 on:
   schedule:
@@ -27,9 +27,8 @@ jobs:
           source_repo=topazape/mozc-server-macos
           tag=$(gh api "repos/$source_repo/releases/latest" --jq .tag_name)
           [[ $tag =~ ^mozc-[0-9a-f]{40}$ ]]
-          if grep -Eq '^  version "[0-9.]+,'"${tag#mozc-}"'"$' Casks/mozc-server-macos.rb &&
-             grep -Fq "/releases/download/$tag/mozc-server-macos-arm64.tar.gz" Formula/mozc-server-macos.rb; then
-            echo "$tag is already referenced by both packages." >> "$GITHUB_STEP_SUMMARY"
+          if grep -Fq "/releases/download/$tag/mozc-server-macos-arm64.tar.gz" Formula/mozc-server-macos.rb; then
+            echo "$tag is already referenced by the Formula." >> "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
 
@@ -37,15 +36,14 @@ jobs:
           trap 'rm -rf -- "$assets"' EXIT
           gh release download "$tag" --repo "$source_repo" --dir "$assets" \
             --pattern mozc-server-macos-arm64.tar.gz --pattern SHA256SUMS --pattern build-info.txt
-          python3 scripts/update-mozc-packages.py "$tag" "$assets"
-          ruby -c Casks/mozc-server-macos.rb
+          python3 scripts/update-mozc-formula.py "$tag" "$assets"
           ruby -c Formula/mozc-server-macos.rb
           git diff --check
-          if git diff --quiet -- Casks/mozc-server-macos.rb Formula/mozc-server-macos.rb; then
+          if git diff --quiet -- Formula/mozc-server-macos.rb; then
             exit 0
           fi
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add -- Casks/mozc-server-macos.rb Formula/mozc-server-macos.rb
-          git commit -m "Update Mozc Server packages to $tag"
+          git add -- Formula/mozc-server-macos.rb
+          git commit -m "Update Mozc Server Formula to $tag"
           git push origin "HEAD:$GITHUB_REF"
