@@ -19,13 +19,23 @@ cask "yanagi" do
             delete: "/Applications/Uninstall Yanagi.app"
 
   caveats <<~EOS
-    Set up Mozc Server separately: https://github.com/topazape/mozc-server-macos#readme
-    After installing or upgrading, open the installed Yanagi.app to register the input source:
+    Yanagi requires dojou and Mozc Server.
+
+    Set up Mozc Server:
+      https://github.com/topazape/mozc-server-macos#readme
+
+    Install and start dojou:
+      brew install --HEAD topazape/tap/dojou
+      brew services start dojou
+
+    Register Yanagi as an input source:
       open "$HOME/Library/Input Methods/Yanagi.app"
+
     If quarantine prevents launch, verify the release checksum, then run:
       xattr -dr com.apple.quarantine "$HOME/Library/Input Methods/Yanagi.app"
-    Substitute your configured input method directory if it differs from the default.
-    Open Yanagi again, log out and back in, and select Hiragana (Yanagi).
+
+    Log out and back in, then select Hiragana (Yanagi).
     Switch to another input source before uninstalling.
+
   EOS
 end
