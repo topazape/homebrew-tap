@@ -8,7 +8,7 @@ cask "yanagi" do
   homepage "https://github.com/topazape/yanagi"
 
   depends_on arch: :arm64
-  depends_on macos: :ventura
+  depends_on macos: :sequoia
 
   input_method "Yanagi.app"
 
