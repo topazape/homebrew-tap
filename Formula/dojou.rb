@@ -9,7 +9,9 @@ class Dojou < Formula
   depends_on "topazape/tap/mozc-server-macos"
 
   def install
-    system "go", "build", *std_go_args, "."
+    ENV["CGO_ENABLED"] = "0"
+
+    system "go", "build", *std_go_args, "./cmd/dojou"
   end
 
   service do
