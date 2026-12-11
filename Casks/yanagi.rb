@@ -1,6 +1,6 @@
 cask "yanagi" do
-  version "0.3.1"
-  sha256 "7a4485052876215b0423fd4107d59efbcdf4898f7094f3ff19eaf5f61ca57869"
+  version "0.4.0"
+  sha256 "eac39c846e01a5bc77c850409e325cd13fe1d06e7c0ebbc2c3fdf93539a2d7cf"
 
   url "https://github.com/topazape/yanagi/releases/download/v#{version}/Yanagi.zip"
   name "Yanagi"
