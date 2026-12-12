@@ -24,7 +24,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          source_repo=topazape/mozc-server-macos
+          source_repo=dojou-dev/mozc-server-macos
           tag=$(gh api "repos/$source_repo/releases/latest" --jq .tag_name)
           [[ $tag =~ ^mozc-[0-9a-f]{40}$ ]]
           if grep -Fq "/releases/download/$tag/mozc-server-macos-arm64.tar.gz" Formula/mozc-server-macos.rb; then

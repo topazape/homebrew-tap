@@ -23,7 +23,7 @@ if (assets / "SHA256SUMS").read_text().split() != [digest, name]:
 
 recipe = formula.read_text()
 pattern = re.compile(
-    r'^  url "https://github\.com/topazape/karukan-server-macos/releases/download/'
+    r'^  url "https://github\.com/dojou-dev/karukan-server-macos/releases/download/'
     r'(karukan-[0-9a-f]{40})/karukan-server-macos-arm64\.tar\.gz"\n'
     r'  version "([0-9.]+)"\n(?:  revision ([0-9]+)\n)?'
     r'  sha256 "([0-9a-f]{64})"$', re.M)
@@ -34,5 +34,5 @@ if old_tag == tag:
         raise ValueError(f"Published release {tag} changed")
 else:
     revision = f"  revision {int(old_revision or 0) + 1}\n" if old_version == version else ""
-    url = f"https://github.com/topazape/karukan-server-macos/releases/download/{tag}/{name}"
+    url = f"https://github.com/dojou-dev/karukan-server-macos/releases/download/{tag}/{name}"
     formula.write_text(pattern.sub(f'  url "{url}"\n  version "{version}"\n{revision}  sha256 "{digest}"', recipe))
