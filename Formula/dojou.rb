@@ -1,7 +1,7 @@
 class Dojou < Formula
   desc "Local gRPC proxy for the Mozc conversion server"
-  homepage "https://github.com/topazape/dojou"
-  head "https://github.com/topazape/dojou.git", branch: "main", using: :git
+  homepage "https://github.com/dojou-dev/dojou"
+  head "https://github.com/dojou-dev/dojou.git", branch: "main", using: :git
 
   depends_on "go" => :build
   depends_on arch: :arm64
