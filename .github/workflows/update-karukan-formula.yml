@@ -32,7 +32,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           EVENT: ${{ github.event_name }}
         run: |
-          repo=topazape/karukan-server-macos
+          repo=dojou-dev/karukan-server-macos
           tag=$(gh api "repos/$repo/releases/latest" --jq .tag_name)
           [[ $tag =~ ^karukan-[0-9a-f]{40}$ ]]
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
@@ -51,10 +51,10 @@ jobs:
           python3 scripts/update-karukan-formula.py "$TAG" "$RUNNER_TEMP/assets"
           formula=Formula/karukan-server-macos.rb
           ruby -c "$formula"
-          brew tap topazape/tap "$GITHUB_WORKSPACE"
-          cp "$formula" "$(brew --repo topazape/tap)/$formula"
-          brew install topazape/tap/karukan-server-macos
-          brew test topazape/tap/karukan-server-macos
+          brew tap dojou-dev/tap "$GITHUB_WORKSPACE"
+          cp "$formula" "$(brew --repo dojou-dev/tap)/$formula"
+          brew install dojou-dev/tap/karukan-server-macos
+          brew test dojou-dev/tap/karukan-server-macos
           version=$(sed -n 's/^binary_version=//p' "$RUNNER_TEMP/assets/build-info.txt")
           test "$(karukan-imserver --version)" = "karukan-imserver $version"
           if ! git diff --quiet -- "$formula"; then

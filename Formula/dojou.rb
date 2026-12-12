@@ -6,7 +6,7 @@ class Dojou < Formula
   depends_on "go" => :build
   depends_on arch: :arm64
   depends_on :macos
-  depends_on "topazape/tap/mozc-server-macos"
+  depends_on "dojou-dev/tap/mozc-server-macos"
 
   def install
     ENV["CGO_ENABLED"] = "0"

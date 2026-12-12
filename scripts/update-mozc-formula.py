@@ -32,7 +32,7 @@ if not checksum or hashlib.sha256((assets / asset_name).read_bytes()).hexdigest(
     raise SystemExit(f"SHA-256 verification failed for {asset_name}")
 
 formula = formula_path.read_text()
-release_url = r'(https://github\.com/topazape/mozc-server-macos/releases/download/mozc-)([0-9a-f]{40})(/mozc-server-macos-arm64\.tar\.gz)'
+release_url = r'(https://github\.com/dojou-dev/mozc-server-macos/releases/download/mozc-)([0-9a-f]{40})(/mozc-server-macos-arm64\.tar\.gz)'
 current_urls = re.findall(r'^  url "' + release_url + r'"$', formula, flags=re.MULTILINE)
 if len(current_urls) != 1:
     raise SystemExit("Expected exactly one Mozc release URL in the Formula")
