@@ -1,10 +1,10 @@
 cask "yanagi" do
-  version "0.4.1"
-  sha256 "682753de435623230bd973d43cb84bcb76e01db419ad6c7672198305f2639a89"
+  version "0.4.2"
+  sha256 "3b50a9d6aafa6abecb9d4e4d4affd46a0387511d08ddc0f20add88d1a9cb9935"
 
   url "https://github.com/topazape/yanagi/releases/download/v#{version}/Yanagi.zip"
   name "Yanagi"
-  desc "Japanese input method for Mozc Server"
+  desc "Japanese input method for dojou"
   homepage "https://github.com/topazape/yanagi"
 
   depends_on arch: :arm64
@@ -19,14 +19,17 @@ cask "yanagi" do
             delete: "/Applications/Uninstall Yanagi.app"
 
   caveats <<~EOS
-    Yanagi requires dojou and Mozc Server.
-
-    Set up Mozc Server:
-      https://github.com/topazape/mozc-server-macos#readme
-
-    Install and start dojou:
+    Yanagi connects to dojou via dojou.sock. To install and start dojou:
       brew install --HEAD topazape/tap/dojou
       brew services start dojou
+
+    If upgrading from Yanagi 0.4.1 or earlier, update your Homebrew dojou
+    service before relaunching Yanagi:
+      brew upgrade --fetch-HEAD topazape/tap/dojou
+      brew services restart dojou
+
+    For conversion with the Mozc engine, install and start Mozc Server:
+      https://github.com/topazape/mozc-server-macos#readme
 
     Register Yanagi as an input source:
       open "$HOME/Library/Input Methods/Yanagi.app"
