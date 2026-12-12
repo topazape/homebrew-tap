@@ -2,10 +2,10 @@ cask "yanagi" do
   version "0.4.2"
   sha256 "3b50a9d6aafa6abecb9d4e4d4affd46a0387511d08ddc0f20add88d1a9cb9935"
 
-  url "https://github.com/topazape/yanagi/releases/download/v#{version}/Yanagi.zip"
+  url "https://github.com/dojou-dev/yanagi/releases/download/v#{version}/Yanagi.zip"
   name "Yanagi"
   desc "Japanese input method for dojou"
-  homepage "https://github.com/topazape/yanagi"
+  homepage "https://github.com/dojou-dev/yanagi"
 
   depends_on arch: :arm64
   depends_on macos: :sequoia
