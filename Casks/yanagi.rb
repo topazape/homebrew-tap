@@ -12,7 +12,7 @@ cask "yanagi" do
 
   input_method "Yanagi.app"
 
-  uninstall quit:   "com.topazape.inputmethod.yanagi",
+  uninstall quit:   ["com.topazape.inputmethod.yanagi", "com.dojou-dev.inputmethod.yanagi"],
             script: {
               executable: "Yanagi.app/Contents/Resources/Uninstall Yanagi.app/Contents/Resources/yanagi-tis-disable",
             },
