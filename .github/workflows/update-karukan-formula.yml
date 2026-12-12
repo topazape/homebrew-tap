@@ -1,0 +1,90 @@
+name: Update Karukan Server Formula
+on:
+  schedule:
+    - cron: '47 6 * * *'
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - Formula/karukan-server-macos.rb
+      - scripts/update-karukan-formula.py
+      - .github/workflows/update-karukan-formula.yml
+
+permissions:
+  contents: read
+concurrency:
+  group: update-karukan-formula
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    if: github.event_name == 'pull_request' || github.ref == 'refs/heads/main'
+    runs-on: macos-26
+    timeout-minutes: 15
+    outputs:
+      changed: ${{ steps.recipe.outputs.changed }}
+      tag: ${{ steps.release.outputs.tag }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - id: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT: ${{ github.event_name }}
+        run: |
+          repo=topazape/karukan-server-macos
+          tag=$(gh api "repos/$repo/releases/latest" --jq .tag_name)
+          [[ $tag =~ ^karukan-[0-9a-f]{40}$ ]]
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          if [[ $EVENT == schedule ]] && grep -Fq "/download/$tag/" Formula/karukan-server-macos.rb; then
+            exit 0
+          fi
+          gh release download "$tag" -R "$repo" -D "$RUNNER_TEMP/assets" \
+            -p karukan-server-macos-arm64.tar.gz -p build-info.txt -p SHA256SUMS
+          echo "check=true" >> "$GITHUB_OUTPUT"
+      - id: recipe
+        if: steps.release.outputs.check == 'true'
+        env:
+          TAG: ${{ steps.release.outputs.tag }}
+          HOMEBREW_NO_AUTO_UPDATE: '1'
+        run: |
+          python3 scripts/update-karukan-formula.py "$TAG" "$RUNNER_TEMP/assets"
+          formula=Formula/karukan-server-macos.rb
+          ruby -c "$formula"
+          brew tap topazape/tap "$GITHUB_WORKSPACE"
+          cp "$formula" "$(brew --repo topazape/tap)/$formula"
+          brew install topazape/tap/karukan-server-macos
+          brew test topazape/tap/karukan-server-macos
+          version=$(sed -n 's/^binary_version=//p' "$RUNNER_TEMP/assets/build-info.txt")
+          test "$(karukan-imserver --version)" = "karukan-imserver $version"
+          if ! git diff --quiet -- "$formula"; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        if: steps.recipe.outputs.changed == 'true'
+        with:
+          name: verified-formula
+          path: Formula/karukan-server-macos.rb
+          if-no-files-found: error
+
+  update:
+    needs: verify
+    if: github.event_name != 'pull_request' && needs.verify.outputs.changed == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: verified-formula
+          path: Formula
+      - env:
+          TAG: ${{ needs.verify.outputs.tag }}
+        run: |
+          git diff --check
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- Formula/karukan-server-macos.rb
+          git commit -m "Update Karukan Server Formula to $TAG"
+          git push origin HEAD:main
